@@ -167,6 +167,8 @@ export const sendReceipt = (
 
 Sequence an automation by the id its command's state is keyed by, or by part of that id. The receipts' state is keyed by the rental's tool and customer, and `byCustomer` puts every rental of a customer in one sequence, so two handlings of one rental never run at once. A sequence by anything else, such as each event's own identifier, would let two events about the same rental run side by side, and on two nodes once the processor is segmented.
 
+An automation can act once a condition holds that more than one kind of event can complete. Give each of those events a handler of its own. Every handler loads the same state, keyed by what the condition is about, and sends the command only when that state shows the condition holds. Tag every one of those events with that id and sequence the processor by it, so the events that complete one condition are handled one after another. Take the command's fields, such as an idempotency key or a timestamp, from the state and never from the event that arrived, so every handler that finds the condition met sends the same command.
+
 Like `eventProcessor`, the `deadLettering` the slice receives is Kronos's `deadLettering` with part of it applied in `config.ts`: the dead-letter queue, which belongs to the whole application. The slice gives it only what is its own, the processor and its sequences, and never receives the queue.
 
 The service slice calls no outside system. A failed batch, such as one whose `send` lost a conflict, is retried, so the count never skips a rental. The slice sequences rentals by the tool its state is keyed by, has no `deadLettering`, and takes only `eventProcessor`:
